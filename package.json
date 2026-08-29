@@ -1,0 +1,18 @@
+{
+  "name": "class-ix-exam-prep",
+  "version": "1.0.0",
+  "description": "Class IX Examination Preparation & Study Tracker Dashboard",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000 -o"
+  },
+  "keywords": [
+    "study-tracker",
+    "exam-prep",
+    "class-ix",
+    "bootstrap5",
+    "pomodoro"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

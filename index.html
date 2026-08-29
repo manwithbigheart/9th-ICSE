@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Class IX Half-Yearly Examination Preparation Dashboard & Study Tracker">
+  <title>Class IX Exam Preparation & Study Tracker</title>
+  
+  <!-- CSS Stylesheets -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Backdrop for mobile sidebar menu -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-logo">
+        <i class="bi bi-mortarboard-fill text-info fs-4"></i>
+        <h5>Class IX Prep</h5>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a class="nav-item-link active" data-tab="dashboard">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item-link" data-tab="timetable">
+          <i class="bi bi-calendar-event"></i>
+          <span>Exam Timetable</span>
+        </a>
+        <a class="nav-item-link" data-tab="today-plan">
+          <i class="bi bi-clock-history"></i>
+          <span>Today's Plan</span>
+        </a>
+        <a class="nav-item-link" data-tab="syllabus">
+          <i class="bi bi-book"></i>
+          <span>Syllabus Tracker</span>
+        </a>
+        <a class="nav-item-link" data-tab="revision">
+          <i class="bi bi-arrow-repeat"></i>
+          <span>Revision</span>
+        </a>
+        <a class="nav-item-link" data-tab="tests">
+          <i class="bi bi-journal-check"></i>
+          <span>Test Series</span>
+        </a>
+        <a class="nav-item-link" data-tab="mistakes">
+          <i class="bi bi-exclamation-triangle-fill text-danger-custom"></i>
+          <span>Mistake Notebook</span>
+        </a>
+        <a class="nav-item-link" data-tab="analytics">
+          <i class="bi bi-graph-up-arrow"></i>
+          <span>Analytics</span>
+        </a>
+        <a class="nav-item-link" data-tab="settings">
+          <i class="bi bi-gear"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div>Seventh-day Adventist School</div>
+        <div class="text-muted mt-1" style="font-size: 10px;">Park Street, Kolkata</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      
+      <!-- Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="menu-toggle-btn" id="menuToggle">
+            <i class="bi bi-list"></i>
+          </button>
+          <div class="top-bar-greeting">
+            <h4 class="mb-0 fw-bold" id="userGreeting">Welcome back!</h4>
+            <small class="text-muted" id="currentDateStr"></small>
+          </div>
+        </div>
+        
+        <div class="d-flex align-items-center gap-3">
+          <!-- Streak Indicator -->
+          <div class="d-flex align-items-center gap-2 bg-glow-warning px-3 py-2 rounded-pill streak-counter">
+            <i class="bi bi-fire text-warning fs-5"></i>
+            <span class="fw-bold" id="streakLabel">0 Days</span>
+          </div>
+          
+          <!-- Mode Toggle -->
+          <button class="btn btn-outline-secondary rounded-circle p-2 border-0" id="themeToggleBtn" title="Toggle Theme">
+            <i class="bi bi-moon-fill" id="themeToggleIcon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Body Views -->
+      <main class="content-body">
+        
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section id="dashboard-tab" class="tab-content-view active">
+          
+          <!-- Next Best Action Alert -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="custom-card border-primary bg-glow-primary py-3" style="border-left: 6px solid var(--primary);">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="card-icon-wrapper bg-glow-primary">
+                      <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <div>
+                      <h6 class="mb-0 fw-bold">YOUR NEXT BEST ACTION</h6>
+                      <p class="mb-0 text-secondary" id="bestActionRecommend">Analyzing preparation data...</p>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary btn-sm rounded-pill px-3" id="bestActionGoBtn">Start Now</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Row: countdown and Score Metrics -->
+          <div class="row g-4 mb-4">
+            <!-- countdown Card -->
+            <div class="col-lg-6 col-md-12">
+              <div class="custom-card h-100 timeline-card next-exam">
+                <div class="card-title-bar">
+                  <span class="badge bg-danger rounded-pill uppercase px-3 py-2 fw-bold" style="font-size: 0.7rem;">NEXT EXAM</span>
+                  <span class="text-muted fw-bold" id="examsRemainingLabel">-- Exams Remaining</span>
+                </div>
+                <h2 class="fw-bold mb-1" id="nextExamSubject">--</h2>
+                <div class="text-secondary mb-3">
+                  <span class="me-3"><i class="bi bi-calendar-event me-1"></i> <span id="nextExamDate">--</span></span>
+                  <span><i class="bi bi-clock me-1"></i> <span id="nextExamTime">--</span></span>
+                </div>
+                
+                <hr class="my-3 opacity-10">
+                
+                <h6 class="text-muted text-uppercase mb-2 fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Time Remaining</h6>
+                <div class="row text-center g-2" id="countdownClockRow">
+                  <div class="col-3">
+                    <div class="p-2 bg-secondary bg-opacity-10 rounded">
+                      <h3 class="mb-0 fw-bold" id="cdDays">00</h3>
+                      <small class="text-muted" style="font-size: 10px;">Days</small>
+                    </div>
+                  </div>
+                  <div class="col-3">
+                    <div class="p-2 bg-secondary bg-opacity-10 rounded">
+                      <h3 class="mb-0 fw-bold" id="cdHours">00</h3>
+                      <small class="text-muted" style="font-size: 10px;">Hours</small>
+                    </div>
+                  </div>
+                  <div class="col-3">
+                    <div class="p-2 bg-secondary bg-opacity-10 rounded">
+                      <h3 class="mb-0 fw-bold" id="cdMinutes">00</h3>
+                      <small class="text-muted" style="font-size: 10px;">Minutes</small>
+                    </div>
+                  </div>
+                  <div class="col-3">
+                    <div class="p-2 bg-secondary bg-opacity-10 rounded">
+                      <h3 class="mb-0 fw-bold" id="cdSeconds">00</h3>
+                      <small class="text-muted" style="font-size: 10px;">Seconds</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Readiness & Preparation score -->
+            <div class="col-lg-6 col-md-12">
+              <div class="custom-card h-100">
+                <div class="card-title-bar">
+                  <h5 class="mb-0 fw-bold">Exam Readiness Score</h5>
+                  <i class="bi bi-shield-check text-success fs-4"></i>
+                </div>
+                
+                <div class="d-flex align-items-center gap-4 mb-3">
+                  <div class="position-relative d-inline-flex">
+                    <!-- Circular readiness score indicator -->
+                    <div class="d-flex align-items-center justify-content-center flex-column bg-glow-success rounded-circle" style="width: 100px; height: 100px; border: 4px solid var(--success);">
+                      <h2 class="mb-0 fw-bold text-success" id="readinessScoreVal">0%</h2>
+                      <small class="text-muted" style="font-size: 9px; font-weight: 600;">READY</small>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 class="fw-bold mb-1" id="readinessLevelText">Evaluating...</h4>
+                    <p class="text-secondary small mb-0" id="readinessDescriptionText">Loading performance data details...</p>
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="small fw-semibold text-secondary">Overall Syllabus Progress</span>
+                    <span class="small fw-bold" id="overallSyllabusProgressLabel">0%</span>
+                  </div>
+                  <div class="progress-container">
+                    <div class="progress-bar-fill bg-success" id="overallSyllabusProgressBar" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="small fw-semibold text-secondary">Today's Daily Target</span>
+                    <span class="small fw-bold" id="todayTaskProgressLabel">0%</span>
+                  </div>
+                  <div class="progress-container">
+                    <div class="progress-bar-fill bg-primary" id="todayTaskProgressBar" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Row: Mission list and Pomodoro widget -->
+          <div class="row g-4">
+            <!-- Today's Mission -->
+            <div class="col-lg-7 col-md-12">
+              <div class="custom-card h-100">
+                <div class="card-title-bar">
+                  <h5 class="mb-0 fw-bold">Today's Mission 🎯</h5>
+                  <button class="btn btn-outline-primary btn-sm rounded-pill" id="resetDailyTasksBtn">Reset Tasks</button>
+                </div>
+                <div class="d-flex flex-column gap-1" id="dailyMissionContainer">
+                  <!-- Dynamic missions -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Pomodoro Study Widget -->
+            <div class="col-lg-5 col-md-12">
+              <div class="custom-card h-100 text-center">
+                <div class="card-title-bar text-start">
+                  <h5 class="mb-0 fw-bold">Focus Pomodoro ⏱️</h5>
+                  <span class="badge bg-secondary rounded-pill" id="pomoLabel">Study Block</span>
+                </div>
+                
+                <div class="pomodoro-display" id="pomoTimerDisplay">25:00</div>
+                
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                  <button class="btn btn-primary rounded-pill px-4" id="pomoStartBtn">Start</button>
+                  <button class="btn btn-outline-secondary rounded-pill px-4" id="pomoResetBtn">Reset</button>
+                </div>
+
+                <div class="row text-center mt-3 g-2">
+                  <div class="col-6">
+                    <div class="p-2 border rounded">
+                      <div class="text-muted small">Target Session</div>
+                      <div class="fw-bold" id="pomoDurationLabel">25 Min</div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="p-2 border rounded">
+                      <div class="text-muted small">Daily Completed</div>
+                      <div class="fw-bold" id="pomoCompletedLabel">0 Sessions</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Study Tips and Strategy -->
+          <div class="row g-4 mt-2">
+            <div class="col-12">
+              <div class="custom-card">
+                <div class="card-title-bar">
+                  <h5 class="mb-0 fw-bold">Effective Preparation Method (Active Study) 🧠</h5>
+                </div>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <div class="p-3 border rounded h-100">
+                      <h6 class="fw-bold text-primary"><i class="bi bi-1-circle me-1"></i> Active Recall</h6>
+                      <p class="small text-secondary mb-0">Close the book and try to write down everything you remember. This forces the brain to retrieve information, building stronger synapses.</p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="p-3 border rounded h-100">
+                      <h6 class="fw-bold text-success"><i class="bi bi-2-circle me-1"></i> Spaced Repetition</h6>
+                      <p class="small text-secondary mb-0">Review the same chapter at expanding intervals (1 day, 3 days, 7 days, 14 days). This halts the forgetting curve.</p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="p-3 border rounded h-100">
+                      <h6 class="fw-bold text-warning"><i class="bi bi-3-circle me-1"></i> Error Audits</h6>
+                      <p class="small text-secondary mb-0">Treat mistakes as goldmines. Add wrong questions to the Mistake Notebook and re-attempt them. Never skip an error.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== EXAM TIMETABLE VIEW ==================== -->
+        <section id="timetable-tab" class="tab-content-view">
+          <div class="custom-card mb-4">
+            <h4 class="fw-bold mb-1">Half-Yearly Examination Timetable 📅</h4>
+            <p class="text-muted">14 September 2026 – 25 September 2026 | Seventh-day Adventist Sr. Sec. School, Kolkata</p>
+            <div class="alert alert-info py-2 small mb-0">
+              <i class="bi bi-info-circle-fill me-2"></i><strong>Special Shift Info:</strong> On 21 September (Hindi/Bengali + Moral), 1st Shift is 8:30 AM – 10:30 AM and 2nd Shift is 10:45 AM – 12:45 PM. All other exams are in a single morning shift (8:30 AM – 10:30 AM).
+            </div>
+          </div>
+
+          <!-- Timeline list of exams -->
+          <div class="d-flex flex-column gap-3" id="timetableListContainer">
+            <!-- Dynamic Timetable Cards -->
+          </div>
+        </section>
+
+        <!-- ==================== TODAY'S PLAN VIEW ==================== -->
+        <section id="today-plan-tab" class="tab-content-view">
+          <div class="row g-4">
+            <div class="col-md-8">
+              <div class="custom-card mb-4">
+                <h4 class="fw-bold mb-3">Today's Study Mission 🎯</h4>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="fw-semibold text-secondary">Mission Completion Score: <span id="todayPlanScore">0/100</span></span>
+                  <span class="badge bg-primary" id="todayPlanProgressPercent">0% Done</span>
+                </div>
+                <div class="progress-container mb-4">
+                  <div class="progress-bar-fill bg-primary" id="todayPlanProgressBar" style="width: 0%;"></div>
+                </div>
+                
+                <div class="d-flex flex-column gap-2" id="todayPlanChecklist">
+                  <!-- Dynamic detailed checklist -->
+                </div>
+              </div>
+
+              <!-- Calendar Widget in Study Plan -->
+              <div class="custom-card">
+                <div class="card-title-bar">
+                  <h5 class="mb-0 fw-bold">Study Calendar 📅</h5>
+                  <span class="text-muted small">September 2026</span>
+                </div>
+                <div class="calendar-grid" id="studyCalendarGrid">
+                  <!-- Dynamic calendar grids -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Smart Side Panel -->
+            <div class="col-md-4">
+              <!-- Pomodoro widget clone/integrated -->
+              <div class="custom-card mb-4 text-center">
+                <h5 class="fw-bold text-start mb-3">Pomodoro Focus Timer</h5>
+                <div class="pomodoro-display" id="pomoTimerDisplay2">25:00</div>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                  <button class="btn btn-primary rounded-pill px-3" id="pomoStartBtn2">Start</button>
+                  <button class="btn btn-outline-secondary rounded-pill px-3" id="pomoResetBtn2">Reset</button>
+                </div>
+                <div class="text-muted small">Pomodoro breaks restore concentration. Study 25 min, rest 5 min.</div>
+              </div>
+
+              <!-- Sleep Target Info -->
+              <div class="custom-card">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="card-icon-wrapper bg-glow-info">
+                    <i class="bi bi-moon-stars-fill"></i>
+                  </div>
+                  <div>
+                    <h6 class="fw-bold mb-1">Sleep Target: 7.5 - 9 Hours 💤</h6>
+                    <p class="small text-secondary mb-0">Consolidating memory requires sufficient REM sleep. Avoid all-nighters, especially on exam eve.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SYLLABUS TRACKER VIEW ==================== -->
+        <section id="syllabus-tab" class="tab-content-view">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <h4 class="fw-bold mb-0">Syllabus Tracker 📚</h4>
+              <p class="text-muted mb-0">Editable Sample Syllabus — Verify with School Syllabus</p>
+            </div>
+            <button class="btn btn-primary rounded-pill" id="addNewChapterBtn">
+              <i class="bi bi-plus-circle me-1"></i> Add Custom Chapter
+            </button>
+          </div>
+
+          <!-- Subject wise progress bar list -->
+          <div class="row g-4" id="syllabusSubjectsContainer">
+            <!-- Dynamic Subject Accordions -->
+          </div>
+        </section>
+
+        <!-- ==================== REVISION TRACKER VIEW ==================== -->
+        <section id="revision-tab" class="tab-content-view">
+          <div class="custom-card mb-4">
+            <h4 class="fw-bold mb-1">Revision Tracker (Spaced Repetition Matrix) 🔄</h4>
+            <p class="text-muted">Track standard study sessions and three additional revision loops to prevent memory degradation.</p>
+            
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Filter by Subject</label>
+                <select class="form-select" id="revisionSubjectFilter">
+                  <option value="all">All Subjects</option>
+                  <!-- Dynamic subjects -->
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="custom-card p-0 overflow-hidden">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0" id="revisionMatrixTable">
+                <thead class="table-light">
+                  <tr>
+                    <th style="padding-left: 1.5rem;">Subject</th>
+                    <th>Chapter / Topic</th>
+                    <th class="text-center">First Study</th>
+                    <th class="text-center">Revision 1 (Day 1)</th>
+                    <th class="text-center">Revision 2 (Day 3)</th>
+                    <th class="text-center">Revision 3 (Day 7)</th>
+                    <th class="text-center">Final Rev (Pre-Exam)</th>
+                  </tr>
+                </thead>
+                <tbody id="revisionMatrixBody">
+                  <!-- Dynamic revision tracker items -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TEST SERIES VIEW ==================== -->
+        <section id="tests-tab" class="tab-content-view">
+          
+          <!-- Interactive Mock Exam Dashboard Wrapper -->
+          <div id="testSeriesDashboardView">
+            <div class="custom-card mb-4">
+              <h4 class="fw-bold mb-1">Subject-wise Test Series 📝</h4>
+              <p class="text-muted">High-priority practice tests. Test questions are editable. Scoring below 60% identifies the topic as "Weak".</p>
+              
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Choose Subject</label>
+                  <select class="form-select" id="testSubjectFilter">
+                    <!-- Dynamic subjects -->
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- List of tests for selected subject -->
+            <div class="row g-4" id="testsCardsContainer">
+              <!-- Dynamic test cards -->
+            </div>
+          </div>
+
+          <!-- Active Exam Mode screen (Hidden by default) -->
+          <div id="activeExamModeView" style="display: none;">
+            <div class="custom-card border-primary mb-4">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 exam-header">
+                <div>
+                  <h5 class="fw-bold mb-0 text-primary" id="examActiveName">Mock Test</h5>
+                  <span class="small text-muted" id="examActiveSubject">Subject</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                  <!-- Timer -->
+                  <div class="px-3 py-2 bg-glow-danger border border-danger text-danger rounded-pill fw-bold" id="examTimerBadge">
+                    <i class="bi bi-clock-history me-1"></i> <span id="examTimerDisplay">00:00</span>
+                  </div>
+                  <button class="btn btn-danger rounded-pill px-4 fw-bold" id="submitExamBtn">Submit Test</button>
+                </div>
+              </div>
+
+              <!-- Question Panel -->
+              <div class="row">
+                <div class="col-lg-8 border-end" id="examQuestionArea">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold text-secondary" id="questionNumberLabel">Question 1 of 5</span>
+                    <span class="badge bg-secondary" id="questionPriorityLabel">⭐ High Priority</span>
+                  </div>
+                  
+                  <h5 class="fw-bold mb-4" id="questionText">Question Content</h5>
+                  
+                  <div class="d-flex flex-column gap-2" id="questionOptionsContainer">
+                    <!-- Dynamic options -->
+                  </div>
+                  
+                  <div class="d-flex justify-content-between align-items-center mt-4">
+                    <button class="btn btn-outline-secondary rounded-pill" id="prevQuestionBtn">Previous</button>
+                    <button class="btn btn-warning rounded-pill" id="markForReviewBtn"><i class="bi bi-flag-fill me-1"></i> Mark for Review</button>
+                    <button class="btn btn-primary rounded-pill" id="nextQuestionBtn">Next</button>
+                  </div>
+                </div>
+
+                <!-- Navigation grid of questions -->
+                <div class="col-lg-4 p-3">
+                  <h6 class="fw-bold mb-3">Questions Navigation</h6>
+                  <div class="d-flex flex-wrap gap-1 mb-4" id="questionNavigationGrid">
+                    <!-- Dynamic question selector buttons -->
+                  </div>
+                  
+                  <hr>
+                  
+                  <div class="small">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <span class="btn btn-nav-question answered active me-2" style="width: 16px; height: 16px;"></span>Answered
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <span class="btn btn-nav-question marked me-2" style="width: 16px; height: 16px;"></span>Marked for Review
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="btn btn-nav-question unanswered me-2" style="width: 16px; height: 16px;"></span>Not Answered
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Test Result screen (Hidden by default) -->
+          <div id="testResultView" style="display: none;">
+            <div class="custom-card border-success text-center mb-4 p-5">
+              <div class="card-icon-wrapper bg-glow-success mx-auto mb-4" style="width: 80px; height: 80px; border-radius: 50%;">
+                <i class="bi bi-trophy-fill fs-1"></i>
+              </div>
+              <h2 class="fw-bold" id="resultPercentage">0%</h2>
+              <h4 class="fw-semibold text-secondary" id="resultGradeText">Evaluating...</h4>
+              <p class="text-muted max-width-md mx-auto" id="resultEvaluationAdvice"></p>
+              
+              <div class="row g-3 max-width-md mx-auto my-4 text-start justify-content-center">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded text-center">
+                    <div class="text-muted small">Correct</div>
+                    <div class="fw-bold text-success fs-5" id="resCorrect">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded text-center">
+                    <div class="text-muted small">Incorrect</div>
+                    <div class="fw-bold text-danger fs-5" id="resIncorrect">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded text-center">
+                    <div class="text-muted small">Unanswered</div>
+                    <div class="fw-bold text-secondary fs-5" id="resUnanswered">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded text-center">
+                    <div class="text-muted small">Time Used</div>
+                    <div class="fw-bold fs-5" id="resTimeUsed">0:00</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Topic recommendations -->
+              <div class="text-start border p-3 rounded mb-4" id="resultRecommendationBox" style="display: none;">
+                <h6 class="fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Weak Topic Flags:</h6>
+                <p class="small mb-0" id="resultRecommendationText"></p>
+              </div>
+
+              <button class="btn btn-primary rounded-pill px-5" id="closeResultBtn">Back to Test Series</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MISTAKE NOTEBOOK VIEW ==================== -->
+        <section id="mistakes-tab" class="tab-content-view">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <h4 class="fw-bold mb-0">My Mistakes Notebook ❌</h4>
+              <p class="text-muted mb-0">Errors logged during test series and study modules. Review often for active correction.</p>
+            </div>
+            <button class="btn btn-danger rounded-pill" id="addNewMistakeBtn">
+              <i class="bi bi-plus-circle me-1"></i> Log New Mistake
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="custom-card mb-4">
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Subject</label>
+                <select class="form-select" id="mistakeSubjectFilter">
+                  <option value="all">All Subjects</option>
+                  <!-- Dynamic subjects -->
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Status</label>
+                <select class="form-select" id="mistakeStatusFilter">
+                  <option value="all">All Statuses</option>
+                  <option value="unresolved">🔴 Unresolved</option>
+                  <option value="resolved">🟢 Resolved</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mistake List -->
+          <div class="d-flex flex-column gap-3" id="mistakesContainer">
+            <!-- Dynamic Mistake Cards -->
+          </div>
+        </section>
+
+        <!-- ==================== ANALYTICS VIEW ==================== -->
+        <section id="analytics-tab" class="tab-content-view">
+          
+          <!-- Overview Cards -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-4">
+              <div class="custom-card text-center py-4">
+                <div class="card-icon-wrapper bg-glow-primary mx-auto mb-2">
+                  <i class="bi bi-journal-text"></i>
+                </div>
+                <h3 class="fw-bold mb-0" id="analyticsTotalQuestions">0</h3>
+                <small class="text-muted fw-semibold">Questions Practiced</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="custom-card text-center py-4">
+                <div class="card-icon-wrapper bg-glow-success mx-auto mb-2">
+                  <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <h3 class="fw-bold mb-0" id="analyticsAvgScore">0%</h3>
+                <small class="text-muted fw-semibold">Test Average Score</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="custom-card text-center py-4">
+                <div class="card-icon-wrapper bg-glow-info mx-auto mb-2">
+                  <i class="bi bi-hourglass-split"></i>
+                </div>
+                <h3 class="fw-bold mb-0" id="analyticsHoursStudied">0</h3>
+                <small class="text-muted fw-semibold">Estimated Study Hours</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="row g-4 mb-4">
+            <div class="col-lg-7 col-md-12">
+              <div class="custom-card h-100">
+                <h5 class="fw-bold mb-3">Subject Syllabus & Revision Progress</h5>
+                <div style="height: 300px; position: relative;">
+                  <canvas id="subjectProgressChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5 col-md-12">
+              <div class="custom-card h-100">
+                <h5 class="fw-bold mb-3">Strength Meter (Weak vs Strong)</h5>
+                <div style="height: 300px; position: relative;">
+                  <canvas id="strengthMeterChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detail Metrics -->
+          <div class="custom-card">
+            <h5 class="fw-bold mb-3">Preparation Summary Table</h5>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Subject</th>
+                    <th>Chapters Total</th>
+                    <th>Completed</th>
+                    <th>Revision Rate</th>
+                    <th>Avg Test Score</th>
+                    <th>Status Flag</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsTableBody">
+                  <!-- Dynamic summary -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SETTINGS VIEW ==================== -->
+        <section id="settings-tab" class="tab-content-view">
+          <div class="row g-4">
+            <div class="col-md-8">
+              <!-- Profile Settings -->
+              <div class="custom-card mb-4">
+                <h5 class="fw-bold mb-3">Student Settings</h5>
+                
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Student Name</label>
+                  <input type="text" class="form-control" id="settingsStudentName">
+                </div>
+                
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Daily Study Target (Hours)</label>
+                    <input type="number" class="form-control" id="settingsDailyHours" min="1" max="12">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Preferred Study Start Time</label>
+                    <input type="time" class="form-control" id="settingsStartTime">
+                  </div>
+                </div>
+                
+                <button class="btn btn-primary rounded-pill px-4" id="saveProfileSettingsBtn">Save Settings</button>
+              </div>
+
+              <!-- Notifications Settings -->
+              <div class="custom-card mb-4">
+                <h5 class="fw-bold mb-3">Notification & System Sound Preferences</h5>
+                
+                <div class="form-check form-switch mb-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="settingsRemindersToggle">
+                  <label class="form-check-input-label" for="settingsRemindersToggle">Enable In-App Alarm Reminders</label>
+                  <div class="form-text">Triggers visual notices when scheduled revision start-times arrive.</div>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="settingsBrowserNotifs">
+                  <label class="form-check-input-label" for="settingsBrowserNotifs">Enable Web Browser Notifications</label>
+                  <div class="form-text">Asks for browser notification credentials for push-alerts on upcoming exams.</div>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="settingsSoundsToggle">
+                  <label class="form-check-input-label" for="settingsSoundsToggle">Enable Reward Sounds</label>
+                  <div class="form-text">Synthesizes rewarding audio alerts on checklist completion and Mock submissions.</div>
+                </div>
+              </div>
+
+              <!-- Backup Settings -->
+              <div class="custom-card">
+                <h5 class="fw-bold mb-3">Data Management</h5>
+                <p class="text-secondary small">Backup your progress details local dataset or reset the program back to initial defaults.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button class="btn btn-outline-primary rounded-pill" id="exportProgressBtn">
+                    <i class="bi bi-download me-1"></i> Export Progress (JSON)
+                  </button>
+                  <button class="btn btn-outline-danger rounded-pill" id="resetProgressBtn">
+                    <i class="bi bi-trash me-1"></i> Reset Progress Data
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- School Details Card -->
+            <div class="col-md-4">
+              <div class="custom-card border-info bg-glow-info mb-4">
+                <h5 class="fw-bold text-info"><i class="bi bi-building"></i> Academic Institution</h5>
+                <p class="mb-1 fw-semibold text-secondary">Seventh-day Adventist Sr. Sec. School</p>
+                <p class="text-secondary small mb-0">36 Park Street, Kolkata, West Bengal 700016</p>
+              </div>
+
+              <div class="custom-card">
+                <h5 class="fw-bold mb-2">Subject Support</h5>
+                <p class="small text-secondary mb-0">This tracker covers 11 primary branches of Class IX examination criteria. You can modify names or add details inside the Syllabus tab dynamically.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+      
+    </div>
+  </div>
+
+  <!-- ==================== ONBOARDING MODAL ==================== -->
+  <div class="modal fade" id="onboardingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 bg-primary text-white p-4 rounded-top-4">
+          <h5 class="modal-title fw-bold" id="onboardingModalLabel"><i class="bi bi-mortarboard-fill"></i> Welcome to Class IX Exam Planner</h5>
+        </div>
+        <div class="modal-body p-4">
+          
+          <!-- Step 1: User Name -->
+          <div class="onboard-step active" id="onboardStep1">
+            <h5 class="fw-bold mb-3">What should we call you?</h5>
+            <div class="mb-4">
+              <input type="text" class="form-control form-control-lg" id="onboardStudentName" placeholder="Enter your name" required>
+            </div>
+            <div class="text-end">
+              <button class="btn btn-primary rounded-pill px-4" id="onboardNextBtn1">Next <i class="bi bi-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <!-- Step 2: Study Target Hours -->
+          <div class="onboard-step" id="onboardStep2">
+            <h5 class="fw-bold mb-2">How many hours can you study daily?</h5>
+            <p class="text-muted small mb-4">Choose a realistic routine. We advise starting with a balanced schedule.</p>
+            
+            <div class="d-flex flex-column gap-2 mb-4">
+              <button class="btn btn-outline-primary text-start p-3 rounded-3 onboarding-target-opt" data-hours="2">
+                <div class="fw-bold">2 Hours / Day</div>
+                <small class="text-muted">Focused preparation with sufficient sleep</small>
+              </button>
+              <button class="btn btn-outline-primary text-start p-3 rounded-3 onboarding-target-opt active" data-hours="3">
+                <div class="fw-bold">3 Hours / Day (Recommended)</div>
+                <small class="text-muted">Optimum breakdown for 11 subjects</small>
+              </button>
+              <button class="btn btn-outline-primary text-start p-3 rounded-3 onboarding-target-opt" data-hours="4">
+                <div class="fw-bold">4 Hours / Day</div>
+                <small class="text-muted">Highly active learning schedule</small>
+              </button>
+              <div class="p-2 border rounded-3 d-flex align-items-center gap-2">
+                <span class="small fw-semibold text-secondary">Custom:</span>
+                <input type="number" class="form-control form-control-sm" id="onboardCustomHours" style="width: 80px;" min="1" max="12" placeholder="Hours">
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+              <button class="btn btn-outline-secondary rounded-pill px-4" id="onboardBackBtn2"><i class="bi bi-arrow-left"></i> Back</button>
+              <button class="btn btn-success rounded-pill px-4" id="onboardFinishBtn">Get Started! <i class="bi bi-check-circle"></i></button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD/EDIT CHAPTER MODAL ==================== -->
+  <div class="modal fade" id="chapterModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="chapterModalTitle">Add New Chapter</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="chapterModalMode"> <!-- add or edit -->
+          <input type="hidden" id="chapterModalSubject">
+          <input type="hidden" id="chapterModalId">
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Chapter Name</label>
+            <input type="text" class="form-control" id="chapterModalName" placeholder="E.g., Matrices" required>
+          </div>
+          
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Weight multiplier</label>
+              <input type="number" class="form-control" id="chapterModalWeight" min="0.5" max="3.0" step="0.1" value="1.0">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Confidence Status</label>
+              <select class="form-select" id="chapterModalConfidence">
+                <option value="none">🔴 Not Started</option>
+                <option value="in-progress">🟠 In Progress</option>
+                <option value="needs-revision">🟡 Needs Revision</option>
+                <option value="strong">🟢 Strong</option>
+                <option value="mastered">🔵 Mastered</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Study Notes / Reminders</label>
+            <textarea class="form-control" id="chapterModalNotes" rows="3" placeholder="Add study page numbers, tricky concepts..."></textarea>
+          </div>
+
+          <div class="text-end">
+            <button type="button" class="btn btn-outline-secondary rounded-pill me-2" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary rounded-pill px-4" id="chapterModalSaveBtn">Save Chapter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD MISTAKE MODAL ==================== -->
+  <div class="modal fade" id="mistakeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Log a Mistake ❌</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Subject</label>
+            <select class="form-select" id="mistakeModalSubject" required>
+              <!-- Dynamic subjects -->
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Topic / Chapter</label>
+            <input type="text" class="form-control" id="mistakeModalTopic" placeholder="E.g., Quadratic Equations" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">The Question / Equation</label>
+            <textarea class="form-control" id="mistakeModalQuestion" rows="2" placeholder="Paste or type the question here..." required></textarea>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">My Incorrect Answer</label>
+              <input type="text" class="form-control" id="mistakeModalMyAnswer" placeholder="What did you write?">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Correct Answer</label>
+              <input type="text" class="form-control" id="mistakeModalCorrectAnswer" placeholder="What is correct?">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Why did you make this mistake?</label>
+            <select class="form-select" id="mistakeModalReason">
+              <option value="calculation">Calculation Error / Silly mistake</option>
+              <option value="concept">Conceptual confusion</option>
+              <option value="misread">Misread the question details</option>
+              <option value="formula">Forgot formula / Identity</option>
+            </select>
+          </div>
+          <div class="text-end">
+            <button type="button" class="btn btn-outline-secondary rounded-pill me-2" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger rounded-pill px-4" id="mistakeModalSaveBtn">Log Mistake</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AFTER-EXAM REVIEW MODAL ==================== -->
+  <div class="modal fade" id="examReviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-clipboard-check"></i> Post-Exam Analysis Review</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <h5 class="fw-bold mb-3" id="examReviewSubjectName">Mathematics Exam</h5>
+          <p class="text-muted small">Record your experience. This logs valuable reflections inside your progress reports.</p>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">How confident did you feel?</label>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary flex-grow-1 onboarding-target-opt rounded-3 p-2 review-conf-opt" data-conf="Low">🔴 Uncertain</button>
+              <button class="btn btn-outline-secondary flex-grow-1 onboarding-target-opt rounded-3 p-2 review-conf-opt active" data-conf="Medium">🟠 Satisfactory</button>
+              <button class="btn btn-outline-secondary flex-grow-1 onboarding-target-opt rounded-3 p-2 review-conf-opt" data-conf="High">🟢 Highly Confident</button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Estimated Score Percentage (%)</label>
+            <input type="range" class="form-range" id="examReviewScoreEst" min="10" max="100" value="80">
+            <div class="text-center fw-bold text-success fs-5"><span id="examReviewScoreEstLabel">80</span>%</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Difficult Topics faced in exam</label>
+            <input type="text" class="form-control" id="examReviewDiffTopics" placeholder="E.g., Trigonometry heights, word problems">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Key lesson learned for next exam</label>
+            <textarea class="form-control" id="examReviewLesson" rows="2" placeholder="E.g., Re-read numerical units, manage time better"></textarea>
+          </div>
+
+          <div class="text-end">
+            <button type="button" class="btn btn-outline-secondary rounded-pill me-2" data-bs-dismiss="modal">Skip</button>
+            <button type="button" class="btn btn-success rounded-pill px-4" id="saveExamReviewBtn">Submit Review</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container-custom" id="toastContainer"></div>
+
+  <!-- Audio alerts placeholder (synthesis triggers on action) -->
+
+  <!-- JavaScript Files -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
